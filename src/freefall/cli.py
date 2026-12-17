@@ -1251,7 +1251,8 @@ class _ExactArgs(argparse.ArgumentParser):
 
 def _program_name() -> str:
     """Show the command the user launched, including Windows entry points."""
-    return "mindorbit" if sys.argv and Path(sys.argv[0]).stem.lower() == "mindorbit" else "freefall"
+    argv = getattr(sys, "argv", ())
+    return "mindorbit" if argv and Path(argv[0]).stem.lower() == "mindorbit" else "freefall"
 
 
 def build_parser() -> argparse.ArgumentParser:
