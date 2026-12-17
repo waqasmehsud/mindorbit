@@ -82,6 +82,10 @@ def test_noise_tags_are_not_a_request():
         "Stop, stop.",
         "please stop",
         "Freefall, stop.",
+        "MindOrbit, stop.",
+        "Hey Mind Orbit, stop!",
+        "Stop, MindOrbit.",
+        "Mind Orbit, arrête.",
         "stop it",
         "Cancel.",
         "never mind",
@@ -113,6 +117,8 @@ def test_stop_words(text):
     "text",
     [
         "stop the timer",
+        "MindOrbit, stop the timer",
+        "Mind Orbit, cancel my subscription",
         "open the stopwatch",
         "type stop",
         "cancel my subscription",
@@ -276,12 +282,12 @@ def test_spoken_stop_when_idle_plans_nothing(lang, offline, whisper, monkeypatch
     assert offline == []
 
 
-@pytest.mark.parametrize("how", ["voice-en", "voice-fr", "voice-ar", "esc"])
+@pytest.mark.parametrize("how", ["voice-en", "voice-fr", "voice-ar", "mindorbit", "esc"])
 def test_stop_mid_task_stops_before_the_next_command(how, offline, whisper, monkeypatch):  # noqa: F811
     """Check 4: the first command waits for its ack; a spoken "stop" (or Esc
     twice) then ends the task and no later command comes down."""
     as_brain_host(monkeypatch, "macos")
-    lang = how.removeprefix("voice-") if how != "esc" else "en"
+    lang = how.removeprefix("voice-") if how.startswith("voice-") else "en"
     whisper.text = RECORDED[f"{lang}_open_type"]
 
     async def body(c, created, planner):
@@ -292,7 +298,8 @@ def test_stop_mid_task_stops_before_the_next_command(how, offline, whisper, monk
         if how == "esc":
             await c.send("computer.input.nack", scope="escape", cmd_ids=[], released=[])
         else:
-            whisper.text = RECORDED[f"{lang}_stop"]
+            # Use the English clip with a simulated branded transcript for this case.
+            whisper.text = "MindOrbit, stop." if how == "mindorbit" else RECORDED[f"{lang}_stop"]
             await c.speak(f"{lang}_stop")
         await c.wait(paused, start=mark)
         c.hold.set()
