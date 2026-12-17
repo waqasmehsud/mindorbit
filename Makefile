@@ -5,7 +5,7 @@ CLI := $(PY) -m freefall.cli
 .PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
 
 help:
-	@echo "make app         Python brain + Freefall.app in one go (scripts/install.sh)"
+	@echo "make app         MindOrbit and its Python brain (scripts/install.sh)"
 	@echo "make app-debug   same, with a faster debug build of the app"
 	@echo "make app-stable  same, signed with a local identity so rebuilds keep macOS permissions"
 	@echo "make open        open app/build/Freefall.app"

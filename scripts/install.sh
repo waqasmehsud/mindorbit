@@ -31,9 +31,9 @@ step() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nerror: %s\n' "$1" >&2; exit 1; }
 START=$(date +%s)
 
-[ "$(uname -s)" = Darwin ] || fail "Freefall runs on macOS only."
+[ "$(uname -s)" = Darwin ] || fail "Build the MindOrbit Mac app on macOS."
 MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
-[ "$MACOS_MAJOR" -ge 14 ] || fail "Freefall needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
+[ "$MACOS_MAJOR" -ge 14 ] || fail "MindOrbit needs macOS 14 or newer (this Mac has $(sw_vers -productVersion))."
 
 # ---------------------------------------------------------------- Python brain
 step "Python brain (.venv)"
@@ -85,7 +85,7 @@ echo "    recorded in $SUPPORT/brain.json"
 
 # ---------------------------------------------------------------- Swift app
 if [ "$APP_BUILD" = 1 ]; then
-  step "Freefall.app (Swift)"
+  step "MindOrbit (Swift)"
   command -v swift >/dev/null 2>&1 || fail "Swift is missing. Install the Command Line Tools: xcode-select --install"
   SWIFT_VERSION=$(swift --version 2>/dev/null | sed -n 's/.*Swift version \([0-9]*\)\..*/\1/p' | head -1)
   [ "${SWIFT_VERSION:-0}" -ge 6 ] || fail "Swift 6 or newer is needed (found: $(swift --version 2>&1 | head -1)). Update the Command Line Tools."

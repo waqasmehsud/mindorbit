@@ -132,13 +132,13 @@ public enum BrainLaunch {
     /// would start. That program gets no session.
     public static func foreignListenerNote(url: String) -> String {
         let place = localEndpoint(url).map { "port \($0.port)" } ?? "the brain's port"
-        return "Another program is using \(place), so Freefall did not connect to it. Quit that program, "
+        return "Another program is using \(place), so MindOrbit did not connect to it. Quit that program, "
             + "or to use a brain you started yourself, turn off Start the brain automatically in Settings > Brain."
     }
 
     /// What the app says when auto-start is on but the brain it started is
     /// not there to prove itself; it opens no session then.
-    public static let ownBrainMissingNote = "The brain Freefall started is not running, so Freefall did not connect. Retry, "
+    public static let ownBrainMissingNote = "The brain MindOrbit started is not running, so MindOrbit did not connect. Retry, "
         + "or to use a brain you started yourself, turn off Start the brain automatically in Settings > Brain."
 
     /// Constant-time comparison of two proofs.
@@ -165,7 +165,7 @@ public enum BrainLaunch {
         let p = provider(named: name)
         var note = "Using the brain already running at \(brainURL)."
         if let account = p.keyAccount, keySaved {
-            note += " Your \(p.name) key is saved in Freefall, but this brain was started outside the app and uses its own environment (\(account))."
+            note += " Your \(p.name) key is saved in MindOrbit, but this brain was started outside the app and uses its own environment (\(account))."
         }
         return note
     }
@@ -346,7 +346,7 @@ public enum BrainLaunch {
     }
 
     public static let notInstalledMessage =
-        "Freefall could not find its brain. In the Freefall folder, run: make app"
+        "MindOrbit could not find its brain. In the mindorbit folder, run: make app"
 
     /// Turn the tail of the brain's log into one plain sentence. `bundled`:
     /// the brain shipped inside the app, so the fix is a fresh download, not
@@ -355,10 +355,10 @@ public enum BrainLaunch {
         let t = logTail
         if bundled && (t.contains("No module named") || t.contains("ModuleNotFoundError")
             || t.contains("Library not loaded") || t.contains("code signature")) {
-            return "Freefall's built-in brain is damaged. Download Freefall again and replace the app."
+            return "MindOrbit's built-in brain is damaged. Download MindOrbit again and replace the app."
         }
         if t.contains("No module named") || t.contains("ModuleNotFoundError") {
-            return "The brain's Python setup is incomplete. In the Freefall folder, run: make app"
+            return "The brain's Python setup is incomplete. In the mindorbit folder, run: make app"
         }
         if t.contains("already in use") || t.contains("Address already in use") || t.contains("Errno 48") {
             return "Port \(port) is taken by another program. Quit it, or change the brain URL in Settings."

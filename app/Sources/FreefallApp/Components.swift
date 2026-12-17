@@ -1,3 +1,4 @@
+import AppKit
 import FreefallClient
 import FreefallCore
 import SwiftUI
@@ -5,12 +6,12 @@ import SwiftUI
 typealias P = Theme.Palette
 typealias T = Theme.Typography
 
-/// The Drop as a brand mark.
+/// Use the icon from the signed bundle in the popover, sharing sheet and About panel.
 struct DropMark: View {
     var size: CGFloat = 16
     var body: some View {
-        DropShape().fill(Theme.Gradient.body(for: .idle))
-            .overlay(DropShape().stroke(.white.opacity(0.9), lineWidth: 1))
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+            .resizable()
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

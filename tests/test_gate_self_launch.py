@@ -23,6 +23,7 @@ from brain_host import as_brain_host
 TERMINAL = 'text area "Terminal"'
 
 DENY = [
+    "mindorbit run --live --yes-live --text hi",
     "freefall run --live --yes-live --text hi",
     'freefall run --live --yes-live --max-turns 3 --text "open Notepad and type: hello"',
     "freefall run --li --yes --text hi",  # argparse prefixes: live, yes-live
@@ -53,6 +54,8 @@ DENY = [
 ]
 
 CONFIRM = [
+    "mindorbit.exe run --text hi",
+    ".venv/bin/mindorbit serve",
     "freefall run --live --text hi",
     "freefall run --text hi",
     "uvx freefall serve",
@@ -74,6 +77,7 @@ CONFIRM = [
 ]
 
 ALLOW = [
+    "mindorbit doctor",
     "Freefall is a Mac app",
     "freefall doctor",
     "freefall --version",

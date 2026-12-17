@@ -5,7 +5,7 @@ to Program Files and added bin\\ to PATH, so to a new user it looked like
 nothing happened. The installer now shows the license, its progress and a
 last page that names the install folder; a Start menu entry starts the brain
 and asks for tasks through a cmd launcher (no new program); and Apps and
-features lists Freefall. The CI and release msi jobs install the built MSI,
+features lists MindOrbit. The CI and release msi jobs install the built MSI,
 check all of that and remove it (check-msi.ps1). These tests read the files;
 the MSI is built and installed on Windows in CI.
 """
@@ -33,9 +33,9 @@ def wxs() -> ET.Element:
 
 def test_the_package_keeps_its_identity():
     pkg = wxs().find(f"{W}Package")
-    # The same upgrade code, so a new MSI upgrades the v0.2.0 one in place.
-    assert pkg.get("UpgradeCode") == "8CE23E8A-4ACA-422D-93C7-FC73103F1D20"
-    assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == pkg.get("Manufacturer") == "Freefall"
+    # Give the fork its own upgrade path so it cannot replace upstream Freefall.
+    assert pkg.get("UpgradeCode") == "38931D44-DFCD-454C-B0F6-C2F486D47D97"
+    assert pkg.get("Scope") == "perMachine" and pkg.get("Name") == pkg.get("Manufacturer") == "MindOrbit"
     assert pkg.find(f"{W}MajorUpgrade") is not None
 
 
@@ -45,7 +45,7 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert len(menu) == 1
     (comp,) = menu[0].findall(f"{W}Component")
     (link,) = comp.findall(f"{W}Shortcut")
-    assert link.get("Name") == "Freefall" and link.get("Target") == "[INSTALLFOLDER]freefall.cmd"
+    assert link.get("Name") == "MindOrbit" and link.get("Target") == "[INSTALLFOLDER]freefall.cmd"
     assert link.get("WorkingDirectory") == "INSTALLFOLDER"
     key = comp.find(f"{W}RegistryValue")
     assert key.get("KeyPath") == "yes" and key.get("Root") == "HKCU"  # ICE43
@@ -53,7 +53,18 @@ def test_a_start_menu_entry_runs_the_launcher():
     assert comp.get("Id") in {r.get("Id") for r in feature.findall(f"{W}ComponentRef")}
 
 
-def test_the_installer_has_pages_and_says_where_freefall_went():
+def test_the_shortcut_and_installer_share_the_mindorbit_icon():
+    pkg = wxs().find(f"{W}Package")
+    icon = pkg.find(f"{W}Icon")
+    assert icon.get("Id") == "MindOrbit.ico"
+    assert pkg.find(f".//{W}Shortcut").get("Icon") == icon.get("Id")
+    assert pkg.find(f"{W}Property[@Id='ARPPRODUCTICON']").get("Value") == icon.get("Id")
+    assert icon.get("SourceFile") == "$(var.BrandIcon)"
+    assert '-d "BrandIcon=$BrandIcon"' in SCRIPT
+    assert (PKG / "mindorbit.ico").read_bytes().startswith(bytes.fromhex("00000100"))
+
+
+def test_the_installer_has_pages_and_says_where_mindorbit_went():
     pkg = wxs().find(f"{W}Package")
     assert pkg.find(f"{UI}WixUI").get("Id") == "WixUI_Minimal"
     rtf = [v for v in pkg.findall(f"{W}WixVariable") if v.get("Id") == "WixUILicenseRtf"]
@@ -139,7 +150,7 @@ def test_freefall_wxs_defines_nothing_wixui_minimal_defines():
     # SetProperty is a custom action named Set<Id>; the property it sets is not defined.
     clashes = {kind: ours[kind] & WIXUI_MINIMAL_502[kind] for kind in ours}
     assert not any(clashes.values()), clashes
-    assert ours["Property"] == {"ARPURLINFOABOUT", "ARPHELPLINK"}, "the check sees our properties"
+    assert ours["Property"] == {"ARPURLINFOABOUT", "ARPHELPLINK", "ARPPRODUCTICON"}, "the check sees our properties"
 
 
 def test_the_build_pins_the_ui_extension_and_passes_the_license():
@@ -171,7 +182,7 @@ def test_the_launcher_starts_the_brain_once_and_runs_tasks_in_dry_run():
     # Says plainly, before anything, that the Windows preview does not act yet.
     notice = START.index("It does not click or type yet.")
     assert notice < START.index('"%CLIENT%"') and "plans each task and shows what it would do" in START
-    assert 'start "Freefall brain" /min "%HERE%freefall-brain.cmd"' in body
+    assert 'start "MindOrbit brain" /min "%HERE%freefall-brain.cmd"' in body
     # A typed task stays text: delayed expansion, quotes dropped, one argument.
     assert "setlocal EnableDelayedExpansion" in body and 'set "TASK=!TASK:"=!"' in body
     assert '"!CLIENT!" --text "!TASK!"' in body
@@ -183,13 +194,13 @@ def test_ci_and_release_install_check_and_remove_the_msi():
         job = re.search(r"(?ms)^  msi:\n(.*?)(?=^  [\w-]+:\n|\Z)", text).group(1)
         assert job.index("build-msi.ps1") < job.index("check-msi.ps1"), name
     for needle in (
-        'DisplayName -ceq "Freefall"',
-        "Start Menu\\Programs\\Freefall.lnk",
+        'DisplayName -ceq "MindOrbit"',
+        "Start Menu\\Programs\\MindOrbit.lnk",
         'Join-Path $InstallDir "freefall.cmd"',
         "/qn",
         "/l*v",
         "-notin @(0, 3010, 1641)",
-        "still lists Freefall after uninstall",
+        "still lists MindOrbit after uninstall",
         "is still there after uninstall",
         "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities",
     ):

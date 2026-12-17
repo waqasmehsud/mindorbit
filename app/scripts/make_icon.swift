@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Generate Freefall's macOS AppIcon.icns from the brand Drop geometry.
+// Generate the MindOrbit macOS icon using the geometry in assets/mindorbit.svg.
 // Usage: swift app/scripts/make_icon.swift [output.icns]
 import AppKit
 import CoreGraphics
@@ -37,129 +37,42 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
 
     NSGraphicsContext.saveGraphicsState()
     let ctx = NSGraphicsContext(bitmapImageRep: rep)!.cgContext
-    let cs = CGColorSpace(name: CGColorSpace.sRGB)!
-
-    // Flip to top-left origin so DropShape coordinates match SwiftUI directly.
-    ctx.translateBy(x: 0, y: s)
-    ctx.scaleBy(x: 1, y: -1)
-
-    // Standard macOS Big Sur+ icon inset (~9.7% margin, continuous-feel rounded rect).
-    let inset = s * (100.0 / 1024.0)
-    let box = CGRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
-    let radius = box.width * 0.225
-    let squircle = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
-
-    // Subtle outer elevation shadow.
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.018), blur: s * 0.032, color: color(0x000000, alpha: 0.32))
-    ctx.addPath(squircle)
-    ctx.setFillColor(color(0x0E1222))
-    ctx.fillPath()
-    ctx.restoreGState()
-
-    // Clip to squircle for background + glow + rim.
-    ctx.saveGState()
-    ctx.addPath(squircle)
+    let k = s * 0.81 / 128
+    ctx.translateBy(x: s * 0.095, y: s * 0.905)
+    ctx.scaleBy(x: k, y: -k)
+    let rect = CGRect(x: 1, y: 1, width: 126, height: 126)
+    ctx.addPath(CGPath(roundedRect: rect, cornerWidth: 29, cornerHeight: 29, transform: nil))
     ctx.clip()
-
-    // Stratos midnight gradient background.
-    let bgGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [color(0x1C233B), color(0x12172A), color(0x0B0E1A)] as CFArray,
-        locations: [0.0, 0.55, 1.0]
-    )!
-    ctx.drawLinearGradient(
-        bgGrad,
-        start: CGPoint(x: box.minX, y: box.minY),
-        end: CGPoint(x: box.maxX, y: box.maxY),
-        options: []
-    )
-
-    // Soft warm canopy ambient glow behind the Drop.
-    let glowGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [color(0xFF6233, alpha: 0.34), color(0xFF6233, alpha: 0.10), color(0xFF6233, alpha: 0.0)] as CFArray,
-        locations: [0.0, 0.45, 1.0]
-    )!
-    let glowCenter = CGPoint(x: box.midX + box.width * 0.04, y: box.midY + box.height * 0.06)
-    ctx.drawRadialGradient(
-        glowGrad,
-        startCenter: glowCenter,
-        startRadius: 0,
-        endCenter: glowCenter,
-        endRadius: box.width * 0.58,
-        options: []
-    )
-
-    // Subtle crisp glass inner rim.
-    ctx.addPath(squircle)
-    ctx.setStrokeColor(color(0xFFFFFF, alpha: 0.14))
-    ctx.setLineWidth(max(1.0, s * 0.008))
+    let space = CGColorSpace(name: CGColorSpace.sRGB)!
+    let sky = CGGradient(colorsSpace: space, colors: [color(0x312D72), color(0x171944), color(0x0B1029)] as CFArray,
+                         locations: [0, 0.53, 1])!
+    ctx.drawLinearGradient(sky, start: .zero, end: CGPoint(x: 128, y: 128), options: [])
+    ctx.setLineCap(.round)
+    ctx.setLineJoin(.round)
+    ctx.setLineWidth(11)
+    ctx.setStrokeColor(color(0xF7F9FF))
+    ctx.addLines(between: [CGPoint(x: 40, y: 83), CGPoint(x: 40, y: 42), CGPoint(x: 64, y: 68),
+                           CGPoint(x: 88, y: 42), CGPoint(x: 88, y: 83)])
     ctx.strokePath()
-
-    // Official Freefall DropShape geometry (28x28 box: tip (3,3), tangent (18.43,7.34), circle (16,16) r=9).
-    let dropBoxSize = box.width * 0.72
-    let dropOrigin = CGPoint(
-        x: box.midX - dropBoxSize * 0.50,
-        y: box.midY - dropBoxSize * 0.50
-    )
-    let k = dropBoxSize / 28.0
-    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        CGPoint(x: dropOrigin.x + x * k, y: dropOrigin.y + y * k)
-    }
-
-    let dropPath = CGMutablePath()
-    dropPath.move(to: pt(3, 3))
-    dropPath.addLine(to: pt(18.43, 7.34))
-    let c = pt(16, 16)
-    let a0 = atan2(7.34 - 16.0, 18.43 - 16.0)
-    let a1 = atan2(18.43 - 16.0, 7.34 - 16.0)
-    dropPath.addArc(center: c, radius: 9.0 * k, startAngle: a0, endAngle: a1, clockwise: false)
-    dropPath.closeSubpath()
-
-    // Drop shadow under the Drop mark.
+    let arc = CGMutablePath()
+    arc.move(to: CGPoint(x: 25, y: 72))
+    arc.addCurve(to: CGPoint(x: 109, y: 43), control1: CGPoint(x: -9, y: 126), control2: CGPoint(x: 106, y: 80))
+    ctx.addPath(arc)
+    ctx.setLineWidth(13)
+    ctx.setStrokeColor(color(0x171944))
+    ctx.strokePath()
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.02), blur: s * 0.045, color: color(0xFF4514, alpha: 0.42))
-    ctx.addPath(dropPath)
-    ctx.setFillColor(color(0xFF6233))
-    ctx.fillPath()
-    ctx.restoreGState()
-
-    // Canopy gradient fill on the Drop.
-    ctx.saveGState()
-    ctx.addPath(dropPath)
+    ctx.addPath(arc)
+    ctx.setLineWidth(6)
+    ctx.replacePathWithStrokedPath()
     ctx.clip()
-    let dropGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [color(0xFF9666), color(0xFF6233), color(0xDF4216)] as CFArray,
-        locations: [0.0, 0.52, 1.0]
-    )!
-    ctx.drawLinearGradient(
-        dropGrad,
-        start: pt(3, 3),
-        end: pt(23, 24),
-        options: []
-    )
-
-    // Signature tilted specular highlight pill (matching assets/freefall-logo-light.png).
-    ctx.saveGState()
-    let specCenter = pt(13.6, 13.8)
-    ctx.translateBy(x: specCenter.x, y: specCenter.y)
-    ctx.rotate(by: -CGFloat.pi / 4.0)
-    let specRect = CGRect(x: -4.2 * k, y: -2.4 * k, width: 8.4 * k, height: 4.8 * k)
-    ctx.setFillColor(color(0xFFFFFF, alpha: 0.34))
-    ctx.fillEllipse(in: specRect)
+    let trail = CGGradient(colorsSpace: space, colors: [color(0xB39CFF), color(0x829CFF), color(0x58F3D7)] as CFArray,
+                           locations: [0, 0.48, 1])!
+    ctx.drawLinearGradient(trail, start: CGPoint(x: 18, y: 95), end: CGPoint(x: 109, y: 43),
+                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     ctx.restoreGState()
-
-    ctx.restoreGState()  // unclip drop
-
-    // Subtle crisp edge around the Drop for legibility at 16px/32px.
-    ctx.addPath(dropPath)
-    ctx.setStrokeColor(color(0xFFFFFF, alpha: 0.25))
-    ctx.setLineWidth(max(0.75, s * 0.005))
-    ctx.strokePath()
-
-    ctx.restoreGState()  // unclip squircle
+    ctx.setFillColor(color(0x5EF1DC))
+    ctx.fillEllipse(in: CGRect(x: 100, y: 32, width: 16, height: 16))
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }

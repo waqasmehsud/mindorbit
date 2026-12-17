@@ -155,7 +155,7 @@ final class UpdateController: NSObject {
 
     func askToDownload(_ o: UpdateCheck.Offer) {
         state.updateNote = nil
-        let a = alert("Freefall \(o.version) is available (you have \(o.current)). Download?",
+        let a = alert("Freefall \(o.version) is available (you have \(o.current)). Replace MindOrbit with Freefall?",
                       "\(ByteCountFormatter.string(fromByteCount: o.asset.size, countStyle: .file)) from GitHub. "
                       + "Freefall checks its signature before anything is installed.",
                       buttons: ["Download", "Later", "Release notes"])
@@ -206,7 +206,7 @@ final class UpdateController: NSObject {
     }
 
     func askToRestart(_ o: UpdateCheck.Offer, _ s: UpdateInstaller.Staged) {
-        var info = "Freefall \(o.version) is downloaded and verified. Freefall quits and opens again."
+        var info = "Freefall \(o.version) is downloaded and verified. Continuing replaces MindOrbit with the upstream Freefall app."
         if let note = s.note { info += "\n\n" + note }
         let a = alert("Ready. Restart and install?", info, buttons: ["Restart", "Later"], safeDefault: 1)
         guard a == .alertFirstButtonReturn else { return }
