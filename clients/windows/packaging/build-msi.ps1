@@ -41,6 +41,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $Here = $PSScriptRoot
+$BrandIcon = Join-Path $Here "mindorbit.ico"
 $Root = (Resolve-Path -LiteralPath (Join-Path $Here "..\..\..")).Path
 $Out = Join-Path $Here "out"
 $Stage = Join-Path $Out "stage"
@@ -285,7 +286,6 @@ if (-not (Test-Path -LiteralPath (Join-Path $Tools "wix.exe"))) {
   if ($LASTEXITCODE -ne 0) { throw "cannot install WiX $WixVersion" }
 }
 $Wix = Join-Path $Tools "wix.exe"
-$BrandIcon = Join-Path $Here "mindorbit.ico"
 $Msi = Join-Path $Out "Freefall-$Version-x64.msi"
 # The UI extension (license, progress and last pages), pinned to the WiX
 # version, in a cache under out\ (wix reads .wix\extensions in the current
